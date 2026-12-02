@@ -1,0 +1,4 @@
+# Netlify publica esta carpeta tal cual, sin compilar nada.
+[build]
+  publish = "."
+  command = ""
