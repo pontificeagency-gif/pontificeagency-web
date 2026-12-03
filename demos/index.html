@@ -109,7 +109,7 @@ p{margin:0 0 1em}
 .quick button{display:inline-flex;align-items:center;gap:8px;font:400 13px var(--tx);color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
 .quick button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g);transition:background .3s}
 .quick button:hover,.quick button:focus-visible{background:var(--g);color:#000;border-color:var(--g)}
-.quick button:hover::before,.quick button:focus-visible::before{background:#000}
+.quick button:hover::before,.quick button:focus-visible::before{background:#000}.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}.quick button{flex-direction:column;align-items:flex-start;gap:6px;border-radius:20px;padding:18px 18px 16px;font:600 clamp(16px,1.3vw,19px)/1.15 var(--tx);text-align:left;min-height:104px;border-color:rgba(255,255,255,.22)}.quick button::before{width:8px;height:8px}.quick button b{font-weight:600;font-size:inherit;color:inherit}.quick button small{font:400 13px var(--tx);color:#d0d0d0;transition:color .3s}.quick button:hover small,.quick button:focus-visible small{color:#000}.quick button.off{opacity:.5;cursor:not-allowed}.quick button.off:hover{background:var(--glass);color:#fff;border-color:rgba(255,255,255,.22)}.quick button.off:hover small{color:#d0d0d0}@media(min-width:861px){.hero h1{font-size:clamp(40px,6.6vw,104px)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,460px);column-gap:48px;align-items:start}.hero .sub,.hero .sub>div{display:contents}.hero .kick{grid-column:1;grid-row:1}.hero h1{grid-column:1;grid-row:2}.hero .sub p{grid-column:1;grid-row:3;margin-top:34px}.quick{grid-column:2;grid-row:1/4;align-self:center;margin-top:0}.hero .sub>.btn{grid-column:2;grid-row:4;justify-self:start;margin-top:22px}}
 .dm.off{opacity:.5;cursor:not-allowed;filter:grayscale(1)}
 .dm.off .go{opacity:.7}
 /* marquee */
@@ -241,9 +241,9 @@ body.lock{overflow:hidden}
       <div>
         <p>Herramientas que armamos para comercios. Probalas como si fueras tu cliente: sacá un turno o mirá una carta desde el celular.</p>
         <div class="quick" role="group" aria-label="Acceso directo a las demos">
-          <button type="button" data-open="smiledent">Agente clínica dental</button>
-          <button type="button" data-open="hamburg-rock">Gestión gastronómica</button>
-          <button type="button" data-open="contenido-ia">Contenido con IA</button>
+          <button type="button" data-open="smiledent"><b>Agente clínica dental</b><small>SmileDent · Turnos por WhatsApp</small></button>
+          <button type="button" data-open="hamburg-rock"><b>Gestión gastronómica</b><small>Hamburg Rock · Carta por QR</small></button>
+          <button type="button" data-open="contenido-ia"><b>Contenido con IA</b><small>Imagen y video para marcas</small></button><button type="button" class="off" disabled data-open="gustos-de-mar"><b>Gustos de Mar</b><small>Próximamente · Carta por QR</small></button>
         </div>
       </div>
       <a class="btn mag" href="#vidriera">Ver demos <span class="ar">↓</span></a>
