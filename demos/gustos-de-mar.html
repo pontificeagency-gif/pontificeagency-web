@@ -151,8 +151,6 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:3rem;let
 </aside>
 
 <script>
-const GDM={"baklava": "m/gustos-de-mar-ca1a1954.jpg", "cordero": "m/gustos-de-mar-5b64f884.jpg", "lubina": "m/gustos-de-mar-0a215b29.jpg", "moussaka": "m/gustos-de-mar-1a658160.jpg", "pulpo": "m/gustos-de-mar-acbb155f.jpg"};
-
 const fmt = n => "US$ " + n;
 
 // Ilustraciones de cada plato, vistas desde arriba (reemplazables por fotos reales)
@@ -198,7 +196,7 @@ const art = {
 };
 
 // Fotos de los platos (img/<clave>.jpg). La ilustración SVG queda como respaldo en plateSvg.
-function plate(key, cls){ return `<img class="${cls}" src="${GDM[key]}" alt="" decoding="async">`; }
+function plate(key, cls){ return `<img class="${cls}" src="gdm-img/${key}.jpg" alt="" decoding="async">`; }
 function plateSvg(key, cls){
   return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true">
     <defs>

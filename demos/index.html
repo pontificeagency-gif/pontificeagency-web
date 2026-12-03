@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demos en vivo | Pontificé Agency</title>
-<meta name="description" content="Probá en vivo herramientas que armamos para comercios: un bot de turnos por WhatsApp y cartas digitales por QR. Usalas como si fueras tu cliente.">
+<meta name="description" content="Probá en vivo lo que armamos para comercios: un bot de turnos por WhatsApp, gestión gastronómica con carta por QR y contenido con IA. Usalas como si fueras tu cliente.">
 <link rel="canonical" href="https://pontificeagency.com/demos/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#000000">
@@ -105,6 +105,13 @@ p{margin:0 0 1em}
 .hero .sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end;margin-top:34px}
 .hero .sub p{color:#d0d0d0;font-size:clamp(16px,1.4vw,20px);max-width:52ch;margin:0}
 @media(max-width:700px){.hero .sub{grid-template-columns:1fr}}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.quick button{display:inline-flex;align-items:center;gap:8px;font:400 13px var(--tx);color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.quick button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g);transition:background .3s}
+.quick button:hover,.quick button:focus-visible{background:var(--g);color:#000;border-color:var(--g)}
+.quick button:hover::before,.quick button:focus-visible::before{background:#000}
+.dm.off{opacity:.5;cursor:not-allowed;filter:grayscale(1)}
+.dm.off .go{opacity:.7}
 /* marquee */
 .mq{background:var(--g);color:#000;overflow:hidden;padding:16px 0;transform:rotate(-1.6deg);margin:0 -2vw;width:104vw;position:relative;z-index:2}
 .mq .t{display:flex;width:max-content;font:400 clamp(22px,3.6vw,46px)/1 var(--hd);white-space:nowrap}
@@ -194,6 +201,7 @@ body.lock{overflow:hidden}
 .badge{position:fixed;right:22px;bottom:22px;z-index:70;width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
 .badge svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite;font:500 13px var(--tx);letter-spacing:.18em;fill:#fff}
 .badge img{width:44px}
+.badge{background:var(--g)!important;border-color:var(--g)!important;box-shadow:0 0 28px rgba(0,255,6,.45)}.badge svg,.badge text{fill:#000}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.badge{width:84px;height:84px;right:14px;bottom:14px}.badge img{width:34px}.badge svg{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -215,7 +223,6 @@ body.lock{overflow:hidden}
     <li><a href="../#preguntas">Preguntas</a></li>
   </ul>
   <div class="nr">
-    <a class="btn pri mag" href="https://wa.me/5492236669506" target="_blank" rel="noopener">Hablemos <span class="ar">→</span></a>
     <button class="mb" id="mb" aria-label="Abrir menú" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
   </div>
 </header>
@@ -231,7 +238,14 @@ body.lock{overflow:hidden}
     <div class="kick"><span class="dot"></span>Funcionan de verdad: tocalas y usalas</div>
     <h1><span class="ln"><span>Demos</span></span><span class="ln"><span class="o">en vivo</span></span></h1>
     <div class="sub">
-      <p>Herramientas que armamos para comercios. Probalas como si fueras tu cliente: sacá un turno o mirá una carta desde el celular.</p>
+      <div>
+        <p>Herramientas que armamos para comercios. Probalas como si fueras tu cliente: sacá un turno o mirá una carta desde el celular.</p>
+        <div class="quick" role="group" aria-label="Acceso directo a las demos">
+          <button type="button" data-open="smiledent">Agente clínica dental</button>
+          <button type="button" data-open="hamburg-rock">Gestión gastronómica</button>
+          <button type="button" data-open="contenido-ia">Contenido con IA</button>
+        </div>
+      </div>
       <a class="btn mag" href="#vidriera">Ver demos <span class="ar">↓</span></a>
     </div>
   </div>
@@ -248,7 +262,8 @@ body.lock{overflow:hidden}
     <div class="filt" role="group" aria-label="Filtrar demos">
       <button aria-pressed="true" data-f="*">Todas</button>
       <button aria-pressed="false" data-f="wa">Atención por WhatsApp</button>
-      <button aria-pressed="false" data-f="qr">Cartas digitales</button>
+      <button aria-pressed="false" data-f="qr">Cartas y gestión gastronómica</button>
+      <button aria-pressed="false" data-f="ia">Contenido con IA</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -295,14 +310,17 @@ body.lock{overflow:hidden}
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEMOS=[
- {id:'smiledent',f:'wa',w:'w7',cat:'Turnos por WhatsApp · Clínica dental',nombre:'SmileDent',estado:'Demo completa',
-  desc:'Un bot que da turnos solo, las 24 h: muestra los horarios libres de cada profesional, cobra la seña y los anota en la agenda. Incluye la consola para reprogramar, cancelar, ver pacientes y estadísticas.',
+ {id:'smiledent',f:'wa',w:'w7',cat:'Turnos por WhatsApp · Clínica dental',nombre:'SmileDent',estado:'Demo',
+  desc:'Bot de WhatsApp que da turnos solo, las 24 h: muestra los horarios libres de cada profesional, cobra la seña y los anota en la agenda. Incluye la consola del manager para reprogramar, cancelar, bloquear horarios, ver pacientes y estadísticas.',
   src:'smiledent.html',chat:true},
- {id:'hamburg-rock',f:'qr',w:'w5',cat:'Carta digital por QR · Hamburguesería',nombre:'Hamburg Rock',estado:'En desarrollo',
-  desc:'Seis burgers que se arman capa por capa, reseñas de clientes y un panel para el dueño.',
-  src:'hamburg-rock.html',img:'m/hamburg-rock-92f645de.webp',extra:{label:'Ver panel del dueño',off:'Volver a la carta',hash:'panel'}},
- {id:'gustos-de-mar',f:'qr',w:'w12',cat:'Carta digital por QR · Restaurante',nombre:'Gustos de Mar',estado:'En desarrollo',
-  desc:'Cinco platos mediterráneos con su receta y precio, y calificación de los mozos.',
+ {id:'hamburg-rock',f:'qr',w:'w5',cat:'Gestión gastronómica · Carta por QR',nombre:'Hamburg Rock',estado:'Demo',
+  desc:'Carta por QR: la mesa pide, sigue su pedido y paga. El local gestiona cocina, mozos, precios y promos.',
+  src:'hamburg-rock.html',img:'m/hamburg-rock-92f645de.webp',extra:{label:'Ver panel del local',off:'Volver a la carta',hash:'panel'}},
+ {id:'contenido-ia',f:'ia',w:'w5',cat:'Imagen y video para marcas',nombre:'Contenido con IA',estado:'Demo',
+  desc:'Cómo trabajamos la imagen de tu negocio: antes y después de fotos, contenido estático y dinámico (reels, video de producto) y por qué invertir en tu cara visual.',
+  src:'contenido-ia.html',img:'rozzano-poster.jpg'},
+ {id:'gustos-de-mar',f:'qr',w:'w7',cat:'Carta digital por QR · Restaurante',nombre:'Gustos de Mar',estado:'Próximamente',bloq:true,
+  desc:'Carta digital por QR para un restaurante mediterráneo: cinco platos con su receta y precio, y calificación de los mozos.',
   src:'gustos-de-mar.html',img:'m/gustos-de-mar-acbb155f.jpg'}
 ];
 const $=id=>document.getElementById(id);
@@ -310,7 +328,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 gsap.registerPlugin(ScrollTrigger);
 
 /* tarjetas */
-$('grid').innerHTML=DEMOS.map((a,i)=>`<button class="dm ${a.w} ${a.chat?'wa':''}" data-id="${a.id}" data-f="${a.f}" aria-label="Abrir demo ${esc(a.nombre)}">
+$('grid').innerHTML=DEMOS.map((a,i)=>`<button class="dm ${a.w} ${a.chat?'wa':''}${a.bloq?' off':''}" data-id="${a.id}" data-f="${a.f}"${a.bloq?' aria-disabled="true" tabindex="-1" aria-label="'+esc(a.nombre)+' (próximamente)"':' aria-label="Abrir demo '+esc(a.nombre)+'"'}>
   ${a.img?`<span class="ph"><img src="${a.img}" alt="" loading="lazy"></span>`:''}
   ${a.chat?`<span class="chat" aria-hidden="true"><span class="hd"><img src="../a/i-wa.webp" alt=""><span><b>SmileDent</b><small>en línea</small></span></span>
     <span class="bb me">Hola, ¿tienen turno el jueves?</span><span class="typ"><i></i><i></i><i></i></span>
@@ -318,7 +336,7 @@ $('grid').innerHTML=DEMOS.map((a,i)=>`<button class="dm ${a.w} ${a.chat?'wa':''}
     <span class="bb bot ok">Seña pagada · Turno confirmado ✓</span></span>`:''}
   <span class="sp"></span><span class="num">0${i+1}</span>
   <span class="in"><span class="cat">${esc(a.cat)}</span><h3>${esc(a.nombre)}</h3><p>${esc(a.desc)}</p>
-   <span class="ft"><span class="tag ${a.estado==='Demo completa'?'live':''}">${esc(a.estado)}</span><span class="go"><i>→</i>Probar demo</span></span></span></button>`).join('');
+   <span class="ft"><span class="tag ${/^Demo/.test(a.estado)?'live':''}">${esc(a.estado)}</span><span class="go">${a.bloq?'':'<i>→</i>Probar demo'}</span></span></span></button>`).join('');
 
 /* smooth scroll */
 let lenis=null;
@@ -417,8 +435,8 @@ const vw=$('vw'),fr=$('vwF'),ld=$('vwLd'),ex=$('vwExtra');let cur=null,from=null
 function clipOf(el){if(!el)return 'inset(50% 50% 50% 50% round 28px)';const r=el.getBoundingClientRect();
  return `inset(${Math.max(r.top,0)}px ${Math.max(innerWidth-r.right,0)}px ${Math.max(innerHeight-r.bottom,0)}px ${Math.max(r.left,0)}px round 28px)`}
 function openDemo(id,push=true){
- const a=DEMOS.find(x=>x.id===id);if(!a)return;cur=a;from=document.querySelector(`.dm[data-id="${id}"]`);
- $('vwT').textContent=a.nombre;$('vwTag').textContent=a.estado;$('vwTag').className='tag '+(a.estado==='Demo completa'?'live':'');
+ const a=DEMOS.find(x=>x.id===id);if(!a||a.bloq)return;cur=a;from=document.querySelector(`.dm[data-id="${id}"]`);
+ $('vwT').textContent=a.nombre;$('vwTag').textContent=a.estado;$('vwTag').className='tag '+(/^Demo/.test(a.estado)?'live':'');
  $('vwNew').href=a.src;ex.hidden=!a.extra;if(a.extra){ex.textContent=a.extra.label;ex.dataset.on='0'}
  ld.classList.remove('off');fr.src=a.src;
  vw.classList.add('open');document.body.classList.add('lock');lenis&&lenis.stop();
@@ -434,12 +452,13 @@ function closeDemo(push=true){
 }
 fr.addEventListener('load',()=>{if(fr.src&&!fr.src.endsWith('about:blank'))setTimeout(()=>ld.classList.add('off'),250)});
 $('grid').addEventListener('click',e=>{const d=e.target.closest('.dm');if(d)openDemo(d.dataset.id)});
+document.querySelector('.quick').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openDemo(b.dataset.open)});
 $('vwBack').addEventListener('click',()=>closeDemo());
 ex.addEventListener('click',()=>{const on=ex.dataset.on==='1';fr.src=cur.src+(on?'':'#'+cur.extra.hash);ex.dataset.on=on?'0':'1';ex.textContent=on?cur.extra.label:cur.extra.off});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeDemo()});
-addEventListener('popstate',()=>{const h=location.hash.slice(1);if(DEMOS.some(d=>d.id===h))openDemo(h,false);else closeDemo(false)});
+addEventListener('popstate',()=>{const h=location.hash.slice(1);if(DEMOS.some(d=>d.id===h&&!d.bloq))openDemo(h,false);else closeDemo(false)});
 /* link directo a una demo: /demos/#smiledent */
-{const h=location.hash.slice(1)==='pepito-dent'?'smiledent':location.hash.slice(1);if(DEMOS.some(d=>d.id===h))setTimeout(()=>openDemo(h,false),300)}
+{const h=location.hash.slice(1)==='pepito-dent'?'smiledent':location.hash.slice(1);if(DEMOS.some(d=>d.id===h&&!d.bloq))setTimeout(()=>openDemo(h,false),300)}
 }
 </script>
 </body>
