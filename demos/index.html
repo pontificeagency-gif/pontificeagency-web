@@ -441,7 +441,7 @@ function openDemo(id,push=true){
  const a=DEMOS.find(x=>x.id===id);if(!a||a.bloq)return;cur=a;from=document.querySelector(`.dm[data-id="${id}"]`);
  $('vwT').textContent=a.nombre;$('vwTag').textContent=a.estado;$('vwTag').className='tag '+(/^Demo/.test(a.estado)?'live':'');
  $('vwNew').href=a.src;ex.hidden=!a.extra;if(a.extra){ex.textContent=a.extra.label;ex.dataset.on='0'}
- ld.classList.remove('off');fr.src=a.src;
+ ld.classList.remove('off');fr.src=a.src+(a.src.includes('?')?'&':'?')+'v=20261204g';
  vw.classList.add('open');document.body.classList.add('lock');lenis&&lenis.stop();
  gsap.fromTo(vw,{clipPath:clipOf(from)},{clipPath:'inset(0px 0px 0px 0px round 0px)',duration:reduce?0:.9,ease:'power4.inOut'});
  gsap.from('.vw .tb>*',{y:-20,opacity:0,duration:.5,delay:reduce?0:.5,stagger:.08});
