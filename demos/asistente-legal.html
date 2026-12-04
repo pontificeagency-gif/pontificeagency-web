@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Asistente Legal con IA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* LAYOUT: barra de pestañas (Panel, Revisor, Vencimientos, Biblioteca); el revisor pone el texto a la izquierda y los hallazgos a la derecha.
+   Estilo Pontificé: negro, blanco, gris, verde; tarjetas de vidrio; títulos anchos. Look único oscuro a propósito. */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#a7a7a7;--line:rgba(255,255,255,.14);--g:#00FF06;--glass:rgba(255,255,255,.06);--field:#0b0b0b;
+ --hi:#ff5a5f;--me:#ffb020;--lo:#5ac8fa;--ok:#00FF06;
+ --hd:Horizon,"Archivo","Arial Black",Impact,sans-serif;--tx:Poppins,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 var(--tx);padding-block:clamp(20px,3vw,40px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:20px;width:100%}
+h1,h2,h3{font-family:var(--hd);font-weight:800;font-stretch:125%;margin:0;text-wrap:balance;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.4vw,42px);text-transform:uppercase}h2{font-size:clamp(18px,2.2vw,23px)}h3{font-size:15px}
+p{margin:0}.mute{color:var(--mute)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top p{max-width:56ch;margin-top:8px;color:var(--mute);font-size:15px}
+.demo{border:1px solid var(--line);background:var(--glass);border-radius:18px;padding:10px 16px;font-size:13px;color:var(--mute)}
+.demo b{color:var(--g);font-weight:500}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:500 14px var(--tx);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab:hover,.btn:hover{border-color:var(--g)}
+.tab[aria-selected=true]{background:var(--g);border-color:var(--g);color:#000}
+.btn.pri{background:var(--g);border-color:var(--g);color:#000}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+:is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.card{border:1px solid var(--line);background:var(--glass);border-radius:26px;padding:clamp(16px,2.4vw,26px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{display:grid;gap:2px;align-content:start}
+.kpi b{font:800 38px/1.1 var(--hd);font-stretch:125%}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hi b{color:var(--hi)}.kpi.me b{color:var(--me)}.kpi.g b{color:var(--g)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.list{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.it{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.it small{color:var(--mute);font-size:13px;grid-column:1}
+.pill{display:inline-block;font-size:12px;font-weight:500;padding:2px 11px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.hi{color:var(--hi)}.pill.me{color:var(--me)}.pill.lo{color:var(--lo)}.pill.ok{color:var(--ok)}
+.empty{color:var(--mute);font-size:14px;padding:10px 2px}
+/* revisor */
+.rev{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.rev{grid-template-columns:1fr}}
+.f{display:grid;gap:6px}.f label{font-size:13px;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;font:300 15px/1.6 var(--tx);padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+textarea{min-height:420px;resize:vertical}
+.doc{white-space:pre-wrap;font-size:14.5px;line-height:1.75;max-height:640px;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--field)}
+mark{color:inherit;border-radius:4px;padding:1px 2px;cursor:pointer}
+mark.hi{background:rgba(255,90,95,.28);box-shadow:inset 0 -2px var(--hi)}
+mark.me{background:rgba(255,176,32,.26);box-shadow:inset 0 -2px var(--me)}
+mark.lo{background:rgba(90,200,250,.22);box-shadow:inset 0 -2px var(--lo)}
+mark.flash{outline:2px solid var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sum{display:grid;gap:10px}
+.meter{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.find{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.find q{display:block;font-size:13.5px;color:#d0d0d0;border-left:2px solid var(--line);padding-left:12px;quotes:none}
+.find .why{font-size:14px}.find .sug{font-size:13.5px;color:var(--mute)}.find .sug b{color:var(--g);font-weight:500}
+.finds{display:grid;gap:12px;max-height:760px;overflow:auto;padding-right:2px}
+/* tablas */
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:400 13px var(--tx);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--g);color:var(--g)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+.cl{display:grid;gap:8px;align-content:start;padding:18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.03)}
+.cl p{font-size:14px;color:#d0d0d0}
+.tag{font-size:12px;color:var(--mute)}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:14px}
+.foot{font-size:12.5px;color:var(--mute);text-align:center;padding-top:6px}
+@media(prefers-reduced-motion:no-preference){mark,.btn,.tab{transition:border-color .15s,box-shadow .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Asistente Legal con IA</h1>
+      <p>Revisá contratos, controlá plazos y reutilizá cláusulas aprobadas. El asistente sugiere y la decisión es siempre del abogado.</p>
+    </div>
+    <div class="demo"><b>Demo con datos de ejemplo.</b> El análisis usa reglas fijas; la versión real suma IA y corre en servidores de la empresa.</div>
+  </header>
+
+  <nav role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="t-panel" aria-selected="true" data-tab="panel">Panel</button>
+    <button class="tab" role="tab" id="t-revisor" aria-selected="false" data-tab="revisor">Revisor de documentos</button>
+    <button class="tab" role="tab" id="t-venc" aria-selected="false" data-tab="venc">Vencimientos</button>
+    <button class="tab" role="tab" id="t-lib" aria-selected="false" data-tab="lib">Biblioteca de cláusulas</button>
+    <button class="tab" role="tab" id="t-video" aria-selected="false" data-tab="video">Video</button>
+  </nav>
+
+  <!-- VIDEO -->
+  <section id="s-video" class="wrap" style="padding:0" hidden>
+    <div class="card"><h2>Video de la demo</h2>
+      <video id="demoVideo" controls playsinline preload="none" src="demo-asistente-legal.mp4" style="width:100%;border-radius:18px;background:#000;margin-top:10px"></video>
+      <p style="margin-top:10px;color:var(--mute);font-size:13px">Recorrido de 50 segundos: panel, revisor, vencimientos y biblioteca de cláusulas.</p></div>
+  </section>
+
+  <!-- PANEL -->
+  <section id="s-panel" class="wrap" style="padding:0">
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="card"><h2>Vencen pronto</h2><ul class="list" id="pVenc"></ul></div>
+      <div class="card"><h2>Últimos análisis</h2><ul class="list" id="pHist"></ul></div>
+    </div>
+  </section>
+
+  <!-- REVISOR -->
+  <section id="s-revisor" class="wrap" style="padding:0" hidden>
+    <div class="card" id="inBox">
+      <div class="two">
+        <div class="f"><label for="docName">Nombre del documento</label><input id="docName" type="text" value="Contrato de servicios de limpieza (ejemplo)"></div>
+        <div class="f"><label for="docFile">Cargar un archivo de texto (.txt)</label><input id="docFile" type="file" accept=".txt,text/plain"></div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="docIn">Texto del contrato</label><textarea id="docIn"></textarea></div>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="go" type="button">Revisar documento</button><button class="btn" id="sample" type="button">Volver al ejemplo</button><span class="tag">Word y PDF llegan en la versión completa.</span></div>
+    </div>
+    <div class="rev" id="outBox" hidden>
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Texto marcado</h2><button class="btn sm" id="edit" type="button">Editar texto</button></div><div class="doc" id="docOut" tabindex="0"></div></div>
+      <div class="sum">
+        <div class="card sum" id="summary"></div>
+        <div class="finds" id="finds"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENCIMIENTOS -->
+  <section id="s-venc" class="wrap" style="padding:0" hidden>
+    <div class="card">
+      <h2>Vencimientos y plazos</h2>
+      <div class="chips" id="vf"></div>
+      <div class="tw"><table><thead><tr><th>Asunto</th><th>Tipo</th><th>Responsable</th><th class="n">Fecha</th><th class="n">Faltan</th></tr></thead><tbody id="vb"></tbody></table></div>
+      <form class="add" id="addV">
+        <div class="f"><label for="vA">Asunto</label><input id="vA" required type="text" placeholder="Ej.: Responder intimación"></div>
+        <div class="f"><label for="vT">Tipo</label><select id="vT"><option>Plazo procesal</option><option>Contrato</option><option>Registro</option></select></div>
+        <div class="f"><label for="vR">Responsable</label><input id="vR" type="text" placeholder="Ej.: Dr. Gómez"></div>
+        <div class="f"><label for="vD">Fecha</label><input id="vD" required type="date"></div>
+        <button class="btn pri" type="submit">Agregar</button>
+      </form>
+      <p class="tag" style="margin-top:10px">En esta demo lo que agregás se borra al cerrar la página.</p>
+    </div>
+  </section>
+
+  <!-- BIBLIOTECA -->
+  <section id="s-lib" class="wrap" style="padding:0" hidden>
+    <div class="card">
+      <h2>Biblioteca de cláusulas aprobadas</h2>
+      <div class="f" style="margin-top:12px;max-width:420px"><label for="q">Buscar</label><input id="q" type="search" placeholder="Ej.: confidencialidad, jurisdicción"></div>
+      <div class="lib" id="lib"></div>
+    </div>
+  </section>
+
+  <p class="foot">Asistente Legal con IA · demo de Pontifice Agency · No reemplaza el criterio profesional del abogado.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const addDays=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d};
+const fmt=d=>d.toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'});
+const LV={hi:'Alto',me:'Medio',lo:'Bajo'};
+
+const SAMPLE=`CONTRATO DE PRESTACIÓN DE SERVICIOS DE LIMPIEZA
+
+Entre EL CLIENTE, con domicilio en Av. Ejemplo 1234, CUIT 30-00000000-0, y EL PROVEEDOR, con domicilio en Calle Modelo 567, CUIT 30-11111111-1, se acuerda lo siguiente:
+
+PRIMERA: EL PROVEEDOR prestará servicios de limpieza en las oficinas del CLIENTE por 12 meses. El contrato se renovará automáticamente por períodos iguales, salvo que alguna parte comunique lo contrario.
+
+SEGUNDA: EL PROVEEDOR actuará en exclusividad para el CLIENTE y no podrá prestar servicios a otras empresas del mismo rubro.
+
+TERCERA: EL CLIENTE podrá rescindir el contrato unilateralmente y sin previo aviso, a su exclusivo criterio. Si lo rescinde EL PROVEEDOR, deberá abonar una multa equivalente al 30% del valor total del contrato.
+
+CUARTA: Los pagos se realizarán dentro de los 60 días de presentada la factura. La mora del CLIENTE devengará intereses moratorios del 0,5% anual.
+
+QUINTA: Toda reclamación del CLIENTE deberá ser atendida por EL PROVEEDOR dentro de un plazo de 48 horas. El incumplimiento generará intereses punitorios del 5% mensual.
+
+SEXTA: EL PROVEEDOR renuncia a todo reclamo por daños y perjuicios contra EL CLIENTE. EL CLIENTE no será responsable por pérdidas de ningún tipo derivadas de este contrato.
+
+SÉPTIMA: EL PROVEEDOR indemnizará al CLIENTE por cualquier reclamo de terceros, sin límite de monto.
+
+OCTAVA: Para cualquier controversia las partes se someten a la jurisdicción de los tribunales ordinarios de la ciudad de Córdoba.
+
+NOVENA: EL PROVEEDOR no podrá ceder este contrato. EL CLIENTE podrá cederlo libremente.`;
+
+const RULES=[
+ {id:'renov',re:/renovar[aá]\s+autom[aá]ticamente|renovaci[oó]n\s+autom[aá]tica|pr[oó]rroga\s+autom[aá]tica/,sev:'hi',t:'Renovación automática',
+  why:'El contrato sigue vigente sin que nadie decida. Sin un preaviso claro se pierde la posibilidad de salir a tiempo.',sug:'Exigir aviso escrito con 60 días de anticipación antes de cada renovación y fijar un tope de renovaciones.'},
+ {id:'resc',re:/unilateralmente|sin\s+(?:previo\s+)?aviso|sin\s+expresi[oó]n\s+de\s+causa/,sev:'hi',t:'Rescisión unilateral sin aviso',
+  why:'Una de las partes puede terminar el contrato cuando quiera y sin plazo, mientras la otra queda atada.',sug:'Hacer la rescisión recíproca, con preaviso de 30 a 60 días y por escrito.'},
+ {id:'crit',re:/a\s+su\s+(?:exclusivo\s+)?criterio|discrecional(?:mente)?/,sev:'me',t:'Decisión a criterio exclusivo',
+  why:'Deja una decisión importante a la voluntad de una sola parte, sin parámetros objetivos.',sug:'Reemplazar por causales concretas y verificables.'},
+ {id:'mult',re:/multa|penalidad|cl[aá]usula\s+penal/,sev:'hi',t:'Multa o penalidad',
+  why:'Una penalidad alta o que corre solo para una parte desequilibra el contrato. Los jueces pueden reducirla, pero conviene negociarla antes.',sug:'Fijar un tope razonable, que sea recíproca y proporcional al incumplimiento.'},
+ {id:'int',re:/intereses\s+(?:punitorios|moratorios|compensatorios)[^.]*?\d+(?:[.,]\d+)?\s?%\s*(?:mensual|anual|diario)?|\d+(?:[.,]\d+)?\s?%\s*(?:mensual|diario)/,sev:'me',t:'Intereses',
+  why:'Las tasas son distintas según quién incumple, o muy altas. Verificar que sean simétricas y no usurarias.',sug:'Usar la misma tasa para ambas partes, referida a un índice público.'},
+ {id:'renu',re:/renuncia\s+(?:expresamente\s+)?a\s+(?:todo|toda|cualquier)\s+(?:reclamo|derecho|acci[oó]n)|renuncia\s+a\s+reclamar/,sev:'hi',t:'Renuncia anticipada a reclamar',
+  why:'Una parte renuncia a derechos antes de que exista el problema. Puede ser abusiva y difícil de sostener.',sug:'Eliminarla o limitarla a casos concretos y acotados.'},
+ {id:'resp',re:/no\s+ser[aá]\s+responsable|exento\s+de\s+responsabilidad|limitaci[oó]n\s+de\s+responsabilidad/,sev:'hi',t:'Exclusión de responsabilidad',
+  why:'Una parte queda fuera de responsabilidad por todo daño, incluso los que cause por su culpa.',sug:'Limitar la responsabilidad de ambas partes a un monto razonable, sin excluir dolo ni culpa grave.'},
+ {id:'indem',re:/indemnizar[aá]|indemnidad|mantendr[aá]\s+indemne/,sev:'me',t:'Indemnidad sin límite',
+  why:'Obliga a cubrir reclamos de terceros sin tope de monto y sin distinguir de quién fue la culpa.',sug:'Poner un tope y limitarla a reclamos causados por la parte que indemniza.'},
+ {id:'exc',re:/exclusividad/,sev:'me',t:'Exclusividad',
+  why:'Limita la actividad de una parte y puede impedirle tener otros clientes.',sug:'Acotarla en tiempo y alcance, y definir una compensación.'},
+ {id:'jur',re:/jurisdicci[oó]n|tribunales\s+(?:ordinarios\s+)?de/,sev:'me',t:'Jurisdicción',
+  why:'Define dónde se discute un conflicto. Un tribunal lejano o elegido por una sola parte encarece el reclamo.',sug:'Fijar la jurisdicción del domicilio de la organización o sumar mediación previa.'},
+ {id:'ces',re:/ceder|cesi[oó]n/,sev:'lo',t:'Cesión del contrato',
+  why:'Si solo una parte puede ceder, la otra puede terminar tratando con un tercero que no eligió.',sug:'Pedir consentimiento escrito de la otra parte para cualquier cesión.'},
+ {id:'pago',re:/dentro\s+de\s+los\s+(?:6\d|9\d|1\d\d)\s+d[ií]as/,sev:'lo',t:'Plazo de pago largo',
+  why:'Un plazo de pago de 60 días o más afecta el flujo de caja.',sug:'Negociar 30 días corridos desde la factura.'},
+ {id:'plazo',re:/plazo\s+de\s+\d+\s+(?:\(\w+\)\s+)?(?:horas|d[ií]as)/,sev:'lo',t:'Plazo corto de respuesta',
+  why:'Plazos muy cortos son difíciles de cumplir y activan penalidades. Cargarlo en Vencimientos.',sug:'Pedir plazos hábiles y razonables, y que se cuenten desde la notificación escrita.'}
+];
+const MISSING=[
+ {re:/confidencial/i,sev:'me',t:'Falta cláusula de confidencialidad',why:'No hay protección para la información que las partes intercambian.',sug:'Sumar la cláusula "Confidencialidad" de la biblioteca.'},
+ {re:/fuerza\s+mayor|caso\s+fortuito/i,sev:'me',t:'Falta fuerza mayor',why:'Sin esta cláusula, un hecho imprevisible puede generar incumplimientos con penalidad.',sug:'Sumar la cláusula "Fuerza mayor" de la biblioteca.'},
+ {re:/datos\s+personales|ley\s*25\.?326/i,sev:'me',t:'Falta protección de datos personales',why:'Si se tratan datos de personas, corresponde regular el tratamiento según la Ley 25.326.',sug:'Sumar la cláusula "Datos personales" de la biblioteca.'},
+ {re:/mediaci[oó]n|arbitraje/i,sev:'lo',t:'Falta mediación o arbitraje',why:'No hay una instancia previa para resolver conflictos sin ir a juicio.',sug:'Sumar la cláusula "Mediación previa" de la biblioteca.'},
+ {re:/CUIT|CUIL/,sev:'lo',t:'Faltan CUIT de las partes',why:'Sin identificación fiscal el contrato es difícil de ejecutar y de facturar.',sug:'Completar CUIT y domicilio legal de ambas partes.'},
+ {re:/domicilio/i,sev:'lo',t:'Faltan domicilios',why:'No hay domicilio para las notificaciones.',sug:'Fijar domicilio especial para notificaciones.'}
+];
+const LIB=[
+ {t:'Confidencialidad',k:'Protección',x:'Las partes se obligan a mantener en estricta reserva toda información a la que accedan con motivo de este contrato, a no divulgarla a terceros y a usarla solo para cumplirlo. Esta obligación continúa vigente por cinco (5) años desde su finalización.'},
+ {t:'Fuerza mayor',k:'Riesgos',x:'Ninguna parte será responsable por el incumplimiento causado por hechos de fuerza mayor o caso fortuito. La parte afectada lo notificará por escrito dentro de los cinco (5) días hábiles de ocurrido el hecho y las obligaciones se suspenderán mientras dure.'},
+ {t:'Rescisión con preaviso',k:'Terminación',x:'Cualquiera de las partes podrá rescindir este contrato sin expresión de causa, con un preaviso escrito de sesenta (60) días corridos. La rescisión no genera indemnización ni multa alguna.'},
+ {t:'Renovación con preaviso',k:'Plazo',x:'El contrato se renovará por un único período igual solo si ambas partes lo confirman por escrito con al menos sesenta (60) días de anticipación al vencimiento.'},
+ {t:'Datos personales',k:'Protección',x:'Las partes tratarán los datos personales a los que accedan conforme a la Ley 25.326 y sus normas complementarias, solo para la finalidad de este contrato, adoptando medidas de seguridad adecuadas y sin cederlos a terceros.'},
+ {t:'Mediación previa',k:'Conflictos',x:'Antes de iniciar cualquier acción judicial, las partes intentarán resolver la controversia por mediación, durante un plazo de treinta (30) días corridos desde la comunicación escrita del conflicto.'},
+ {t:'Jurisdicción',k:'Conflictos',x:'Para cualquier controversia que no pueda resolverse por mediación, las partes se someten a la jurisdicción de los tribunales ordinarios del domicilio de la parte demandada.'},
+ {t:'Limitación de responsabilidad equilibrada',k:'Riesgos',x:'La responsabilidad de cada parte frente a la otra se limita al monto total abonado en los doce (12) meses previos al hecho, salvo dolo o culpa grave.'}
+];
+let venc=[
+ {a:'Contestar carta documento (ejemplo)',t:'Plazo procesal',r:'Dra. Pérez',d:addDays(2)},
+ {a:'Vence el contrato de seguridad (ejemplo)',t:'Contrato',r:'Dr. Gómez',d:addDays(6)},
+ {a:'Presentar descargo ante el organismo (ejemplo)',t:'Plazo procesal',r:'Dra. Sosa',d:addDays(9)},
+ {a:'Renovación del contrato de limpieza (ejemplo)',t:'Contrato',r:'Dr. Gómez',d:addDays(21)},
+ {a:'Renovar matrícula en el colegio (ejemplo)',t:'Registro',r:'Dra. Pérez',d:addDays(45)},
+ {a:'Audiencia de conciliación (ejemplo)',t:'Plazo procesal',r:'Dra. Sosa',d:addDays(-1)}
+];
+let hist=[
+ {n:'Convenio de colaboración institucional (ejemplo)',l:'me',c:{hi:1,me:3,lo:2},w:'Ayer'},
+ {n:'Contrato de alquiler de oficina (ejemplo)',l:'hi',c:{hi:4,me:2,lo:1},w:'Hace 2 días'},
+ {n:'Acuerdo de confidencialidad (ejemplo)',l:'lo',c:{hi:0,me:1,lo:2},w:'Hace 4 días'}
+];
+let vfilter='all';
+const days=d=>Math.round((d-TODAY)/864e5);
+const sevOf=n=>n<0?'hi':n<=3?'hi':n<=10?'me':'ok';
+const when=n=>n<0?'Vencido hace '+(-n)+(n===-1?' día':' días'):n===0?'Hoy':n===1?'Mañana':'En '+n+' días';
+
+function renderPanel(){
+ const up=[...venc].sort((a,b)=>a.d-b.d).filter(v=>days(v.d)<=10);
+ const high=hist.reduce((s,h)=>s+h.c.hi,0);
+ $('kpis').innerHTML=
+  `<div class="card kpi"><b>${hist.length}</b><span>Documentos revisados</span></div>
+   <div class="card kpi hi"><b>${high}</b><span>Alertas altas abiertas</span></div>
+   <div class="card kpi me"><b>${up.length}</b><span>Vencen en 10 días o ya vencieron</span></div>
+   <div class="card kpi g"><b>${LIB.length}</b><span>Cláusulas aprobadas</span></div>`;
+ $('pVenc').innerHTML=up.length?up.map(v=>{const n=days(v.d);return `<li class="it"><span>${esc(v.a)}</span><span class="pill ${sevOf(n)}">${when(n)}</span><small>${esc(v.t)} · ${esc(v.r||'Sin asignar')} · ${fmt(v.d)}</small></li>`}).join(''):'<li class="empty">No hay vencimientos próximos.</li>';
+ $('pHist').innerHTML=hist.map(h=>`<li class="it"><span>${esc(h.n)}</span><span class="pill ${h.l}">Riesgo ${LV[h.l].toLowerCase()}</span><small>${h.c.hi} altas · ${h.c.me} medias · ${h.c.lo} bajas · ${esc(h.w)}</small></li>`).join('');
+}
+function renderVenc(){
+ const f=[['all','Todos'],['7','Próximos 7 días'],['Plazo procesal','Plazos procesales'],['Contrato','Contratos'],['Registro','Registros']];
+ $('vf').innerHTML=f.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${vfilter===k}">${l}</button>`).join('');
+ let rows=[...venc].sort((a,b)=>a.d-b.d);
+ if(vfilter==='7')rows=rows.filter(v=>days(v.d)<=7);else if(vfilter!=='all')rows=rows.filter(v=>v.t===vfilter);
+ $('vb').innerHTML=rows.length?rows.map(v=>{const n=days(v.d);return `<tr><td>${esc(v.a)}</td><td>${esc(v.t)}</td><td>${esc(v.r||'Sin asignar')}</td><td class="n">${fmt(v.d)}</td><td class="n"><span class="pill ${sevOf(n)}">${when(n)}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="empty">No hay vencimientos con este filtro.</td></tr>';
+}
+function renderLib(){
+ const q=$('q').value.trim().toLowerCase();
+ const r=LIB.map((c,i)=>({c,i})).filter(({c})=>!q||(c.t+' '+c.k+' '+c.x).toLowerCase().includes(q));
+ $('lib').innerHTML=r.length?r.map(({c,i})=>`<article class="cl"><div class="row" style="justify-content:space-between"><h3>${esc(c.t)}</h3><span class="tag">${esc(c.k)}</span></div><p>${esc(c.x)}</p><div class="row"><button class="btn sm" type="button" data-copy="${i}">Copiar cláusula</button></div></article>`).join(''):'<p class="empty">No hay cláusulas que coincidan.</p>';
+}
+
+/* revisor */
+function ctx(text,s,e){
+ let a=Math.max(text.lastIndexOf('.',s-1),text.lastIndexOf('\n',s-1))+1;
+ let b=e;const i1=text.indexOf('.',e),i2=text.indexOf('\n',e);
+ b=Math.min(...[i1,i2].filter(x=>x>=0).concat([text.length]));
+ let t=text.slice(a,b+1).trim();return t.length>240?t.slice(0,237)+'…':t;
+}
+function analyze(text){
+ const hits=[];
+ RULES.forEach((r,ri)=>{const re=new RegExp(r.re.source,'gi');let m;while((m=re.exec(text))){if(!m[0])re.lastIndex++;else hits.push({s:m.index,e:m.index+m[0].length,r,ri})}});
+ hits.sort((a,b)=>a.s-b.s||b.e-a.e);
+ const marks=[];let end=-1;hits.forEach(h=>{if(h.s>=end){marks.push(h);end=h.e}});
+ const found=[];
+ RULES.forEach(r=>{const h=hits.find(x=>x.r===r);if(h)found.push({sev:r.sev,t:r.t,why:r.why,sug:r.sug,q:ctx(text,h.s,h.e),id:r.id,n:hits.filter(x=>x.r===r).length})});
+ const miss=MISSING.filter(m=>!m.re.test(text)).map(m=>({sev:m.sev,t:m.t,why:m.why,sug:m.sug,q:null}));
+ return {marks,items:found.concat(miss)};
+}
+function renderResult(text,name){
+ const {marks,items}=analyze(text);
+ let h='',p=0;
+ marks.forEach((m,i)=>{h+=esc(text.slice(p,m.s))+`<mark class="${m.r.sev}" id="m-${m.r.id}-${i}" data-rule="${m.r.id}" title="${esc(m.r.t)}">${esc(text.slice(m.s,m.e))}</mark>`;p=m.e});
+ h+=esc(text.slice(p));
+ $('docOut').innerHTML=h;
+ const c={hi:0,me:0,lo:0};items.forEach(i=>c[i.sev]++);
+ const score=c.hi*3+c.me*2+c.lo;const lvl=score>=14?'hi':score>=6?'me':'lo';
+ const pct=Math.min(100,Math.round(score/24*100));
+ const col={hi:'var(--hi)',me:'var(--me)',lo:'var(--ok)'}[lvl];
+ $('summary').innerHTML=`<div class="row" style="justify-content:space-between"><h2>Resultado</h2><span class="pill ${lvl==='lo'?'ok':lvl}">Riesgo ${LV[lvl].toLowerCase()}</span></div>
+  <div class="meter" role="img" aria-label="Nivel de riesgo ${pct} de 100"><i style="width:${pct}%;background:${col}"></i></div>
+  <p class="mute" style="font-size:14px"><b style="color:var(--hi);font-weight:500">${c.hi} altas</b> · <b style="color:var(--me);font-weight:500">${c.me} medias</b> · <b style="color:var(--lo);font-weight:500">${c.lo} bajas</b>. Revisá cada punto antes de firmar; esta lista es una guía y no una opinión legal.</p>`;
+ $('finds').innerHTML=items.sort((a,b)=>'hi me lo'.indexOf(a.sev)-'hi me lo'.indexOf(b.sev)).map(i=>`<article class="find"><div class="row" style="justify-content:space-between"><h3>${esc(i.t)}</h3><span class="pill ${i.sev}">${LV[i.sev]}</span></div>
+  ${i.q?`<q>${esc(i.q)}</q>`:''}<p class="why">${esc(i.why)}</p><p class="sug"><b>Sugerencia:</b> ${esc(i.sug)}</p>
+  ${i.id?`<div><button class="btn sm" type="button" data-see="${i.id}">Ver en el texto${i.n>1?' ('+i.n+')':''}</button></div>`:''}</article>`).join('');
+ hist.unshift({n:name||'Documento sin nombre',l:lvl,c,w:'Recién'});hist=hist.slice(0,6);
+ $('inBox').hidden=true;$('outBox').hidden=false;renderPanel();
+}
+
+function tab(k){
+ ['panel','revisor','venc','lib','video'].forEach(n=>{$('s-'+n).hidden=n!==k;$('t-'+n).setAttribute('aria-selected',n===k)});if(k!=='video'){const v=$('demoVideo');if(v)v.pause()}
+}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)});
+$('go').onclick=()=>{const t=$('docIn').value.trim();if(!t){$('docIn').focus();return}renderResult(t,$('docName').value.trim())};
+$('edit').onclick=()=>{$('outBox').hidden=true;$('inBox').hidden=false};
+$('sample').onclick=()=>{$('docIn').value=SAMPLE;$('docName').value='Contrato de servicios de limpieza (ejemplo)'};
+$('docFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('docIn').value=String(r.result);$('docName').value=f.name.replace(/\.[^.]+$/,'')};r.readAsText(f)};
+$('finds').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(!b)return;const m=document.querySelector(`#docOut mark[data-rule="${b.dataset.see}"]`);if(m){m.scrollIntoView({block:'center',behavior:'smooth'});m.classList.add('flash');setTimeout(()=>m.classList.remove('flash'),1400)}});
+$('docOut').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m)return;const b=document.querySelector(`[data-see="${m.dataset.rule}"]`);if(b)b.closest('.find').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('vf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){vfilter=b.dataset.f;renderVenc()}});
+$('addV').addEventListener('submit',e=>{e.preventDefault();const [y,m,d]=$('vD').value.split('-').map(Number);if(!y)return;venc.push({a:$('vA').value.trim(),t:$('vT').value,r:$('vR').value.trim(),d:new Date(y,m-1,d)});e.target.reset();renderVenc();renderPanel()});
+$('q').addEventListener('input',renderLib);
+$('lib').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=LIB[+b.dataset.copy].x;const done=()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar cláusula',1400)};
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove();done()};
+ try{navigator.clipboard.writeText(t).then(done,fb)}catch(_){fb()}});
+
+$('docIn').value=SAMPLE;
+renderPanel();renderVenc();renderLib();
+}
+</script>
+
+</body></html>
