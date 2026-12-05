@@ -1349,7 +1349,7 @@ let mzMesa=null, mzTicket={}, mzConfirm=false, mzSending=false;
 const mesaState=m=>{ const os=openOrdersOf(m), call=calls.some(c=>!c.doneAt&&String(c.mesa)===String(m));
   const tot=os.reduce((a,o)=>a+(+o.total||0),0), ps=paysOf(m), paid=paidOf(m);
   return {os, call, tot, coc:os.some(o=>o.estado!=="entregado"), ps, paid, pagado:ps.length>0&&paid>=tot&&ps.every(p=>p.estado==="aprobado"), paga:ps.some(p=>p.estado!=="aprobado")}; };
-function drawMozo(){
+function drawMozo(){ if(!DEMO&&!getKey()){ $("mozoView").innerHTML='<div class="wrap">'+keyForm()+'</div>'; return; }
   const v=$("mozoView");
   if(mzMesa==null){
     v.innerHTML=`<div class="mz">${DEMO?`<div class="sim">Panel del mozo · demo</div>`:""}
