@@ -1,6 +1,6 @@
 # Web de Pontificé Agency
 
-Sitio publicado en https://pontificeagency.com (Netlify).
+Sitio publicado en https://pontificeagency.com (GitHub Pages).
 
 ## Estructura
 - `index.html`: página principal (HTML, CSS y JS en un solo archivo; usa GSAP, ScrollTrigger y Lenis desde CDN).
@@ -11,7 +11,7 @@ Sitio publicado en https://pontificeagency.com (Netlify).
 
 ## Cómo se publica
 Cada cambio que se sube a la rama `main` se publica solo en pontificeagency.com.
-Para probar sin publicar, trabajar en otra rama: Netlify arma una vista previa con su propio link.
+Para probar sin publicar, trabajar en otra rama y abrir un pull request.
 
 ## Marca
 Negro #000, blanco #FFF, verde #00FF06. Títulos en Horizon, textos en Poppins.
